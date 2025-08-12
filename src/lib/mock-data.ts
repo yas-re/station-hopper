@@ -4,7 +4,7 @@ export const STATIONS = [
   { name: 'Chelsfield', id: 'CLD' },
 ];
 
-export const HOME_ADDRESS = 'Orpington';
+export let HOME_ADDRESS = 'BR60QB';
 export const WORK_ADDRESS = 'Central London';
 
 // Function to generate mock Google Maps Distance Matrix API response
