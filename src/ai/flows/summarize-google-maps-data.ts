@@ -25,6 +25,7 @@ const SummarizeGoogleMapsDataOutputSchema = z.object({
     .describe(
       'A concise summary of the Google Maps data, including travel time and mode of transport for each station.'
     ),
+  travelTimeMinutes: z.number().describe('The travel time in minutes.')
 });
 export type SummarizeGoogleMapsDataOutput = z.infer<
   typeof SummarizeGoogleMapsDataOutputSchema
@@ -45,9 +46,10 @@ const prompt = ai.definePrompt({
   Given the following Google Maps API data:
   \"\"\"{{googleMapsData}}\"\"\" 
 
-  Extract only the essential details like travel time and mode of transport for each station and provide a concise summary.
+  Extract the travel time in minutes and provide a concise summary.
   The summary should be easy to understand and help the user quickly identify the best option without sifting through unnecessary data.
   Focus on the fastest routes.
+  The travelTimeMinutes should be an integer representing the total travel time.
   `,
 });
 

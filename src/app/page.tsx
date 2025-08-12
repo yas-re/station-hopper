@@ -14,11 +14,6 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Home, Briefcase, ArrowRight } from 'lucide-react';
 
-const parseTravelTime = (summary: string): number => {
-  const timeMatch = summary.match(/\d+/);
-  return timeMatch ? parseInt(timeMatch[0], 10) : Infinity;
-};
-
 const Page: FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [recommendedStation, setRecommendedStation] = useState<StationData | null>(null);
@@ -33,7 +28,7 @@ const Page: FC = () => {
         const summaries: StationSummary[] = await getTravelSummaries();
 
         const stations: StationData[] = summaries.map(summary => {
-          const trainTime = parseTravelTime(summary.summary);
+          const trainTime = summary.travelTimeMinutes;
           return {
             name: summary.name,
             driveTime: DRIVE_TIME_MIN,

@@ -6,6 +6,7 @@ import { STATIONS, getMockMapsData } from '@/lib/mock-data';
 export type StationSummary = {
   name: string;
   summary: string;
+  travelTimeMinutes: number;
 };
 
 export async function getTravelSummaries(): Promise<StationSummary[]> {
@@ -21,6 +22,7 @@ export async function getTravelSummaries(): Promise<StationSummary[]> {
         return {
           name: station.name,
           summary: result.summary,
+          travelTimeMinutes: result.travelTimeMinutes,
         };
       })
     );
