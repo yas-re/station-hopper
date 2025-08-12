@@ -6,7 +6,6 @@ export const STATIONS = [
 
 export const HOME_ADDRESS = 'Orpington';
 export const WORK_ADDRESS = 'Central London';
-export const DRIVE_TIME_MIN = 10;
 
 // Function to generate mock Google Maps Distance Matrix API response
 export const getMockMapsData = (stationName: string): object => {
