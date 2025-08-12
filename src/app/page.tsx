@@ -42,6 +42,11 @@ const Page: FC = () => {
       const summaries: StationSummary[] =
         await getTravelSummaries(stationNames);
 
+      if (!Array.isArray(summaries)) {
+        console.error('getTravelSummaries did not return an array.');
+        throw new Error('Failed to retrieve travel summaries.');
+      }
+
       const stations: StationData[] = commuteInfo.stations
         .map(stationInfo => {
           const summary = summaries.find(s => s.name === stationInfo.name);
