@@ -16,39 +16,53 @@ export async function getTravelSummaries(
   try {
     const apiKey = process.env.DISTANCE_MATRIX_API_KEY;
     if (!apiKey) {
-      throw new Error('DISTANCE_MATRIX_API_KEY not set in environment variables.');
+      throw new Error(
+        'DISTANCE_MATRIX_API_KEY not set in environment variables.'
+      );
     }
 
-    const summaries: StationSummary[] = await Promise.all(
-      stationNames.map(async stationName => {
-        const response = await fetch(
-          `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
-            origin
-          )}&destinations=${encodeURIComponent(
-            stationName
-          )}&key=${apiKey}`
+    const summaryPromises = stationNames.map(async stationName => {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/distancematrix/json?origins=${encodeURIComponent(
+          origin
+        )}&destinations=${encodeURIComponent(stationName)}&key=${apiKey}`
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Google Maps API request failed with status ${response.status}`
         );
+      }
 
-        if (!response.ok) {
-          throw new Error(`Google Maps API request failed with status ${response.status}`);
+      const data = await response.json();
+      const travelTimeSeconds = data.rows[0].elements[0].duration.value;
+
+      const result = await summarizeGoogleMapsData({
+        googleMapsData: JSON.stringify(data),
+      });
+      return {
+        name: stationName,
+        summary: result.summary,
+        travelTimeMinutes: result.travelTimeMinutes,
+      };
+    });
+
+    const results = await Promise.allSettled(summaryPromises);
+
+    const summaries = results
+      .filter((result): result is PromiseFulfilledResult<StationSummary> => {
+        if (result.status === 'rejected') {
+          console.error('Failed to process a station:', result.reason);
+          return false;
         }
-
-        const data = await response.json();
-        const travelTimeSeconds = data.rows[0].elements[0].duration.value;
-
-        const result = await summarizeGoogleMapsData({
-          googleMapsData: JSON.stringify(data),
-        });
-        return {
-          name: stationName,
-          summary: result.summary,
-          travelTimeMinutes: result.travelTimeMinutes,
-        };
+        return true;
       })
-    );
+      .map(result => result.value);
+
     return summaries;
   } catch (error) {
     console.error('Error in getTravelSummaries:', error);
-    throw new Error('Failed to get travel summaries from AI flow.');
+    // To prevent crashes, return an empty array on failure.
+    return [];
   }
 }
